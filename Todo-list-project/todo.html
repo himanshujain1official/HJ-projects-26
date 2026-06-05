@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Today’s Index | To-Do List</title>
+    <style>
+        :root {
+            --bg-color: #f9f9f7;
+            --card-bg: #FFFFFF;
+            --text-color: #141414;
+            --accent-bg: #f4f4f2;
+            --border-subtle: rgba(0, 0, 0, 0.05);
+            --shadow-subtle: 0 0 40px rgba(0, 0, 0, 0.03);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 420px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: var(--shadow-subtle);
+            border: 1px solid rgba(0, 0, 0, 0.03);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+            min-height: 600px;
+        }
+
+        .glowing-border {
+            position: absolute;
+            inset: 0;
+            border-radius: 24px;
+            border: 0.5px solid rgba(0, 0, 0, 0.05);
+            pointer-events: none;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.05);
+        }
+
+        header {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            font-size: 10px;
+            color: rgba(0, 0, 0, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 700;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            background: var(--accent-bg);
+            border: none;
+            border-radius: 12px;
+            padding: 16px 20px;
+            font-size: 14px;
+            color: var(--text-color);
+            outline: none;
+            transition: var(--transition);
+        }
+
+        input:focus {
+            box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+        }
+
+        .kbd-hint {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: white;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-family: monospace;
+            color: rgba(0, 0, 0, 0.4);
+            pointer-events: none;
+        }
+
+        @media (max-width: 480px) {
+            .kbd-hint { display: none; }
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .task-list::-webkit-scrollbar {
+            width: 3px;
+        }
+        .task-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .task-list::-webkit-scrollbar-thumb {
+            background: rgba(0,0,0,0.05);
+            border-radius: 10px;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+            transition: var(--transition);
+            animation: fadeIn 0.4s ease-out;
+            cursor: grab;
+            user-select: none;
+        }
+
+        .task-item:active {
+            cursor: grabbing;
+        }
+
+        .task-item.dragging {
+            opacity: 0.4;
+            scale: 1.02;
+            border: 1px dashed rgba(0, 0, 0, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .task-item:hover {
+            border-color: rgba(0, 0, 0, 0.1);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
+            transform: translateY(-1px);
+        }
+
+        .task-item.completed {
+            background: #fafaf9;
+            border-color: transparent;
+            opacity: 0.6;
+            box-shadow: none;
+            transform: scale(0.98);
+            animation: completeGlow 0.6s ease-out;
+        }
+
+        @keyframes completeGlow {
+            0% { transform: scale(1); box-shadow: 0 0 0px rgba(0,0,0,0); }
+            50% { transform: scale(0.96); box-shadow: 0 0 20px rgba(0,0,0,0.1); }
+            100% { transform: scale(0.98); box-shadow: 0 0 0px rgba(0,0,0,0); }
+        }
+
+        .task-content {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex: 1;
+            min-width: 0;
+            cursor: pointer;
+        }
+
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        .task-item.completed .checkbox {
+            background: black;
+            border-color: black;
+            transform: scale(1.1);
+        }
+
+        .checkbox::after {
+            content: '✓';
+            color: white;
+            font-size: 11px;
+            font-weight: 800;
+            display: none;
+            animation: checkPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes checkPop {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .task-item.completed .checkbox::after {
+            display: block;
+        }
+
+        .task-text {
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: var(--transition);
+        }
+
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            color: rgba(0, 0, 0, 0.4);
+            text-decoration-color: rgba(0, 0, 0, 0.3);
+        }
+
+        .remove-btn {
+            background: transparent;
+            border: none;
+            color: rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            padding: 8px;
+            opacity: 0;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .task-item:hover .remove-btn {
+            opacity: 1;
+        }
+
+        .remove-btn:hover {
+            color: #E53E3E;
+        }
+
+        footer {
+            margin-top: auto;
+            border-top: 1px solid var(--border-subtle);
+            padding-top: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .stats {
+            display: flex;
+            gap: 24px;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-label {
+            font-size: 9px;
+            text-transform: uppercase;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            color: rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-style: italic;
+            font-weight: 300;
+            line-height: 1.1;
+            margin-top: 2px;
+        }
+
+        .divider {
+            width: 1px;
+            height: 32px;
+            background: var(--border-subtle);
+        }
+
+        .scrub-btn {
+            font-size: 9px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(0, 0, 0, 0.4);
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            padding-bottom: 4px;
+        }
+
+        .scrub-btn:hover {
+            color: #E53E3E;
+        }
+
+        /* Empty State */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 140px;
+            opacity: 0.15;
+            transition: var(--transition);
+        }
+
+        .empty-line {
+            width: 32px;
+            height: 1px;
+            background: black;
+            margin-bottom: 10px;
+        }
+
+        .empty-text {
+            font-size: 9px;
+            text-transform: uppercase;
+            font-weight: 800;
+            letter-spacing: 0.25em;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="glowing-border"></div>
+
+        <header>
+            <h1>Today’s Index</h1>
+            <div class="subtitle">Integrity Verified</div>
+        </header>
+
+        <form class="input-group" id="todo-form">
+            <input type="text" id="todo-input" placeholder="Add a new task..." autocomplete="off">
+            <div class="kbd-hint">ENTER</div>
+        </form>
+
+        <div class="task-list" id="task-list">
+            <!-- Tasks will be injected here -->
+        </div>
+
+        <footer>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-label">Remaining</span>
+                    <span class="stat-value" id="remaining-count">00</span>
+                </div>
+                <div class="divider"></div>
+                <div class="stat-item">
+                    <span class="stat-label">Completed</span>
+                    <span class="stat-value" id="completed-count">00</span>
+                </div>
+            </div>
+            <button class="scrub-btn" id="scrub-btn">Scrub Index</button>
+        </footer>
+        <footer style="margin-top: 8px; text-align: center; font-size: 6px; color: rgba(0,0,0,0.4);"  >
+        <div> HIMANSHU TO DO LIST 2026 </div>
+        <div> support@1stop.ai | © 2026 1Stop </div>
+    </footer>
+    </div>
+   
+    <script>
+        /* MINIMALIST PERSISTENCE LOGIC*/
+        const form = document.getElementById('todo-form');
+        const input = document.getElementById('todo-input');
+        const list = document.getElementById('task-list');
+        const remainingEl = document.getElementById('remaining-count');
+        const completedEl = document.getElementById('completed-count');
+        const scrubBtn = document.getElementById('scrub-btn');
+
+        const STORAGE_KEY = 'minimalist-index-v1';
+
+        // Load data from LocalStorage
+        let todos = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        let dragStartIndex = null;
+
+        function save() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+            render();
+        }
+
+        function render() {
+            list.innerHTML = '';
+            
+            if (todos.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'empty-state';
+                empty.innerHTML = '<div class="empty-line"></div><div class="empty-text">Empty State</div>';
+                list.appendChild(empty);
+            } else {
+                todos.forEach((todo, index) => {
+                    const item = document.createElement('div');
+                    item.className = `task-item ${todo.completed ? 'completed' : ''}`;
+                    item.draggable = true;
+                    item.dataset.index = index;
+                    
+                    // Drag Events
+                    item.addEventListener('dragstart', handleDragStart);
+                    item.addEventListener('dragover', handleDragOver);
+                    item.addEventListener('drop', handleDrop);
+                    item.addEventListener('dragend', handleDragEnd);
+                    item.addEventListener('dragleave', handleDragLeave);
+
+                    item.innerHTML = `
+                        <div class="task-content" onclick="toggleTask(${index})">
+                            <div class="checkbox"></div>
+                            <span class="task-text">${todo.text}</span>
+                        </div>
+                        <button class="remove-btn" onclick="removeTask(${index})" aria-label="Remove task">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+                        </button>
+                    `;
+                    list.appendChild(item);
+                });
+            }
+
+            // Update Stats
+            const rem = todos.filter(t => !t.completed).length;
+            const comp = todos.filter(t => t.completed).length;
+            remainingEl.innerText = rem.toString().padStart(2, '0');
+            completedEl.innerText = comp.toString().padStart(2, '0');
+        }
+
+        // Drag and Drop Handlers
+        function handleDragStart(e) {
+            dragStartIndex = +this.dataset.index;
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            this.style.borderTop = '2px solid rgba(0,0,0,0.1)';
+            return false;
+        }
+
+        function handleDragLeave() {
+            this.style.borderTop = '';
+        }
+
+        function handleDrop(e) {
+            e.stopPropagation();
+            const dragEndIndex = +this.dataset.index;
+            this.style.borderTop = '';
+            
+            if (dragStartIndex !== dragEndIndex) {
+                moveItem(dragStartIndex, dragEndIndex);
+            }
+            return false;
+        }
+
+        function handleDragEnd() {
+            this.classList.remove('dragging');
+            document.querySelectorAll('.task-item').forEach(item => {
+                item.style.borderTop = '';
+            });
+        }
+
+        function moveItem(from, to) {
+            const itemToMove = todos.splice(from, 1)[0];
+            todos.splice(to, 0, itemToMove);
+            save();
+        }
+
+        // Add Task
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = input.value.trim();
+            if (val) {
+                todos.unshift({ text: val, completed: false });
+                input.value = '';
+                save();
+            }
+        });
+
+        // Toggle Status
+        window.toggleTask = (index) => {
+            todos[index].completed = !todos[index].completed;
+            save();
+        };
+
+        // Remove Task
+        window.removeTask = (index) => {
+            todos.splice(index, 1);
+            save();
+        };
+
+        // Clear All
+        scrubBtn.addEventListener('click', () => {
+            if (todos.length > 0) {
+                todos = [];
+                save();
+            }
+        });
+
+        // Initial Render
+        render();
+    </script>
+</body>
+</html>

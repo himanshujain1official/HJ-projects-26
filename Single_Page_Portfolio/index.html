@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Himan | Student Portfolio</title>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #000000;
+            --ink: #ffffff;
+            --dim: #888888;
+            --border: #222222;
+            --accent-glow: rgba(255, 255, 255, 0.4);
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: 'Courier New', Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--ink);
+            font-family: var(--font-sans);
+            min-height: 100vh;
+            width: 100vw;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- Header --- */
+        header {
+            height: 60px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5%;
+            flex-shrink: 0;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            position: sticky;
+            top: 0;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.05em;
+            text-transform: uppercase;
+            text-shadow: 0 0 15px rgba(255,255,255,0.2);
+        }
+
+        .logo span {
+            color: var(--dim);
+        }
+
+        nav {
+            display: flex;
+            gap: 24px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        nav a {
+            color: var(--dim);
+            text-decoration: none;
+            transition: color 0.3s ease;
+            position: relative;
+            padding: 4px 0;
+        }
+
+        nav a:hover {
+            color: var(--ink);
+        }
+
+        /* --- Main Content Grid --- */
+        main {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        background-color: var(--border);
+        border-bottom: 1px solid var(--border);
+        }
+
+        section {
+            background-color: var(--bg);
+            padding: 60px 40px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Labels and Headings --- */
+        .label {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            text-transform: uppercase;
+            color: var(--dim);
+            margin-bottom: 20px;
+            display: block;
+            letter-spacing: 0.3em;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 32px;
+            border-left: 3px solid var(--ink);
+            padding-left: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            text-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        p {
+            font-size: 15px;
+            line-height: 1.7;
+            color: var(--dim);
+            font-weight: 400;
+        }
+
+        strong {
+            color: var(--ink);
+            font-weight: 700;
+        }
+
+        /* --- Skills Grid --- */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-top: 10px;
+        }
+
+        .skill-item {
+            padding: 16px;
+            border: 1px solid var(--border);
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+        }
+
+        .skill-item .skill-name {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+        }
+
+        .skill-item:hover {
+            background: var(--ink);
+            color: var(--bg);
+            border-color: var(--ink);
+            box-shadow: 0 0 30px rgba(255,255,255,0.15);
+        }
+
+        /*--- Activities Section ---*/
+        .activities-section {
+            background-color: #080808;
+
+        }
+        
+        /* --- Project Cards --- */
+        .project-card {
+            margin-bottom: 40px;
+            padding: 24px;
+            border: 1px solid transparent;
+            background: #080808;
+            transition: all 0.5s ease;
+        }
+
+        .project-card:hover {
+            border-color: var(--border);
+            transform: scale(1.02);
+            color: var(--ink);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        .project-title {
+            font-weight: 800;
+            font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            margin-bottom: 12px;
+            color: var(--ink);
+            display: block;
+        }
+
+        /* --- Academic --- */
+        .academic-info {
+            margin-top: auto;
+            border-top: 1px solid var(--border);
+            padding-top: 40px;
+        }
+
+        /* --- Contact Section (Bottom) --- */
+        #contact-section {
+            background: #000;
+            padding: 100px 5%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border-top: 1px solid var(--border);
+        }
+
+        .contact-container {
+            width: 100%;
+            max-width: 800px;
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 60px;
+        }
+
+        .contact-info-block {
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .contact-form-block form {
+            display: grid;
+            gap: 16px;
+        }
+
+        input, textarea {
+            width: 100%;
+            background: #111;
+            border: 1px solid var(--border);
+            color: var(--ink);
+            padding: 16px;
+            font-size: 12px;
+            font-family: inherit;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--ink);
+            background: #151515;
+            box-shadow: 0 0 15px rgba(255,255,255,0.05);
+        }
+
+        button {
+            background: var(--ink);
+            color: var(--bg);
+            border: none;
+            padding: 20px;
+            font-weight: 800;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.3em;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            letter-spacing: 0.4em;
+            background: #eee;
+        }
+
+        .social-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .social-links a {
+            color: var(--dim);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: color 0.3s ease;
+        }
+
+        .social-links a:hover {
+            color: var(--ink);
+        }
+
+        /* --- Footer --- */
+        footer {
+            padding: 40px 5%;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            color: var(--dim);
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+        }
+
+        /* --- Responsive Styles --- */
+        @media (max-width: 1100px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+            .contact-container {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+            #projects {
+            grid-column: 1 / -1; /* This makes the section span across all columns */
+            }
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 0 20px;
+            }
+            nav {
+                display: none; /* Mobile Menu or simple stack? Stack for now */
+            }
+            section {
+                padding: 60px 20px;
+            }
+            h2 {
+                font-size: 1.2rem;
+            }
+            #contact-section {
+                padding: 60px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">Himan<span>.</span></div>
+        <nav>
+            <a href="#about">Identity</a>
+            <a href="#skills">Expertise</a>
+            <a href="#projects">Archive</a>
+            <a href="#contact-section">Connect</a>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Section 1: Identity & Background -->
+        <section id="about">
+            <span class="label">Origin</span>
+            <h2>About</h2>
+            <p>
+                Motivated and technically-driven <strong>Computer Applications Student</strong> with a recursive focus on 
+                <strong>Digital Transformation</strong> and <strong>AI Engineering</strong>.<br>
+                Developing high-integrity systems where logic meets evolution.
+            </p>
+            
+            <div class="academic-info">
+                <span class="label">Primary Qualification</span>
+                <p style="color:var(--ink); font-weight: 800; font-size: 16px; margin-bottom: 5px;">BCA PROGRAM</p>
+                <p style="font-weight: 600;">Pt. Ravishankar Shukla University</p>
+                <p style="font-size: 14px; margin-top: 15px; border-left: 2px solid var(--border); padding-left: 15px;">
+                    Intensive focus on Computational Theory, AI Systems, and Distributed Software Architecture.
+                </p> <br>
+                <p><strong>Expected graduation:</strong> 2027</p>
+            </div>
+        </section>
+
+        <!-- Section 2: Technical Arsenal -->
+        <section id="skills">
+            <span class="label"> Arsenal</span>
+            <h2>Technical Skills</h2>
+            <div class="skills-grid">
+                <div class="skill-item">
+                    <div class="skill-name"><i data-lucide="terminal" size="16"></i>PYTHON</div>
+                    <span class="skill-id">01</span>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-name"><i data-lucide="layout" size="16"></i>HTML5 / CSS3</div>
+                    <span class="skill-id">02</span>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-name"><i data-lucide="code-2" size="16"></i>JAVASCRIPT</div>
+                    <span class="skill-id">03</span>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-name"><i data-lucide="sparkles" size="16"></i>GENERATIVE AI</div>
+                    <span class="skill-id">04</span>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-name"><i data-lucide="cpu" size="16"></i>SYSTEM ARCH</div>
+                    <span class="skill-id">05</span>
+                </div>
+            </div>
+        </section>
+
+        <!--section 3: Activities-->
+            <section id="activities" style="background-color: #080808;">
+                <span class="label"> Activities</span>
+                <h2>Extracurriculars</h2>
+                <p style="max-width: 500px; margin-bottom: 30px;">Active participant in coding hackathons, AI research groups, and open-source projects. Regular contributor to online tech forums and collaborative coding platforms.</p>
+                
+                <div class="project-card">
+                    <span class="project-title">Rapid Learning Agility</span>
+                    <p class="project-desc">Completed <strong>10+ technical certifications</strong> in AI and Backend Development within a 6-month period.</p>
+                </div>
+    
+                <div class="project-card">
+                    <span class="project-title">Open Source Contributor</span>
+                    <p class="project-desc">Contributed to <strong>multiple open-source projects</strong> on GitHub, focusing on machine learning libraries and web development frameworks.</p>
+                </div>
+    
+                <div class="project-card">
+                    <span class="project-title">Technical Support & Management</span>
+                    <p class="project-desc">Provides hardware and networking support for <strong>major college events</strong>, demonstrating adaptability and problem-solving in fast-paced environments.</p>
+                </div>
+            </section>
+
+        <!-- Section 4: Project Archive -->
+        <section id="projects" style="background-color: #030303;">
+            <span class="label"> Artifacts</span>
+            <h2>Project Archive</h2>
+            
+            <div class="project-card">
+                <span class="project-title">DeepShield </span>
+                <p class="project-desc">Advanced forensics engine for <strong>Deepfake Detection</strong> and media verification using biometric pattern analysis.</p>
+            </div>
+
+            <div class="project-card">
+                <span class="project-title">Edu-Bridge // AI</span>
+                <p class="project-desc">Digital platform leveraging <strong>Predictive Learning Models</strong> to bridge educational resource availability gaps.</p>
+            </div>
+
+            <div class="project-card">
+                <span class="project-title">Uptime Architect</span>
+                <p class="project-desc">A specialized framework for <strong>Infrastructure Monitoring</strong> and high-availability failure prediction as agent managing a hardware/server failure.</p>
+            </div>
+
+            <div class="project-card">
+                <span class="project-title">Infinite Void</span>
+                <p class="project-desc">Physics-based <strong>Particle Simulation</strong> exploring mathematical chaos theory and real-time rendering.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Bottom Contact Section -->
+    <section id="contact-section">
+        <div class="contact-container">
+            <div class="contact-info-block">
+                <div>
+                    <span class="label">Communication</span>
+                    <h2 style="margin-bottom: 20px;">Get In Touch</h2>
+                    <p style="max-width: 300px;">Available for high-impact collaborations, research projects, and technical initiatives.</p>
+                </div>
+                
+                <div class="social-links">
+                    <a href="https://github.com/himanshujain1official" target="_blank"><i data-lucide="github"></i>GITHUB.ARC</a>
+                    <a href="https://www.linkedin.com/in/himanshu-jain-70hj" target="_blank"><i data-lucide="linkedin"></i>LINKEDIN.NET</a>
+                    <a href="mailto:himanshujain1official@gmail.com"><i data-lucide="mail"></i>DIRECT.MAIL</a>
+                </div>
+            </div>
+            
+            <div class="contact-form-block">
+                <form id="contactForm">
+                    <input type="text" placeholder="IDENTIFIER / NAME" required>
+                    <input type="email" placeholder="ACCESS / EMAIL" required>
+                    <textarea rows="4" placeholder="TRANSMISSION / MESSAGE" required></textarea>
+                    <button type="submit">Initialize Transmission</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div>HIMAN // PORTFOLIO 2026</div> <br>
+        <div> support@1stop.ai | © 2026 1Stop </div>
+        <div style="opacity: 0.3;">LATENCY: 14MS // STATUS: STABLE</div>
+    </footer>
+
+    <script>
+        // Init Lucide
+        lucide.createIcons();
+
+        // Reveal animations on scroll
+        const observeItems = document.querySelectorAll('.project-card, .skill-item');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = 1;
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+
+        observeItems.forEach(item => {
+            item.style.opacity = 0;
+            item.style.transform = 'translateY(20px)';
+            item.style.transition = 'all 0.6s ease';
+            observer.observe(item);
+        });
+
+        // Form handler
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = this.querySelector('button');
+            btn.textContent = 'TRANSMITTING...';
+            setTimeout(() => {
+                alert('DATA RECEIVED. CONNECTION ESTABLISHED.');
+                btn.textContent = 'SUCCESS';
+                this.reset();
+                setTimeout(() => btn.textContent = 'Initialize Transmission', 2000);
+            }, 1200);
+        });
+    </script>
+</body>
+</html>

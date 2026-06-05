@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HIMAN // Personal Expense Tracker</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #000000;
+            --border-color: #1a1a1a;
+            --accent-glow: rgba(0, 115, 255, 0.721);
+            --accent-blue: #007bff;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            padding-bottom: 5rem;
+            letter-spacing: 0.01em;
+        }
+
+        .container {
+            max-width: 500px;
+        }
+
+        header h1 {
+            font-weight: 200;
+            letter-spacing: 0.5rem;
+            text-shadow: 0 0 20px var(--accent-glow);
+            margin-bottom: 0.5rem;
+        }
+
+        .card {
+            background-color: #050505;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        .card:hover {
+            border-color: #333;
+            box-shadow: 0 0 30px rgba(0, 123, 255, 0.486);
+        }
+
+        .summary-card {
+            padding: 3rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            border-top: 1px solid var(--accent-blue);
+        }
+
+        .total-balance {
+            font-size: 4rem;
+            font-weight: 300;
+            text-shadow: 0 0 30px var(--accent-glow);
+            margin: 1.5rem 0;
+            color: #fff;
+        }
+
+        .form-control, .form-select {
+            background-color: #d0d0d0;
+            border: 1px solid var(--border-color);
+            border-radius: 0;
+            color: var(--text-color);
+            padding: 0.75rem;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background-color: #cccccc;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 8px var(--accent-glow);
+            color: var(--text-color);
+        }
+
+        .btn-minimal {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 0;
+            padding: 0.75rem 1.5rem;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+            transition: all 0.3s ease;
+        }
+
+        .btn-minimal:hover {
+            border-color: var(--accent-blue);
+            background-color: rgba(0, 123, 255, 0.364);
+            color: var(--text-color);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .table {
+            color: var(--text-color);
+            background: transparent;
+        }
+
+        .table thead th {
+            border-bottom: 2px solid var(--border-color);
+            font-weight: 400;
+            color: #000000;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 0.1em;
+        }
+
+        .table tbody td {
+            border-bottom: 1px solid #1a1a1a;
+            vertical-align: middle;
+            padding: 1rem 0.5rem;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            color: #434343;
+            padding: 0.25rem 0.5rem;
+            transition: color 0.3s ease;
+        }
+
+        .btn-icon:hover {
+            color: var(--accent-blue);
+        }
+
+        .btn-delete:hover {
+            color: #ff4444;
+        }
+
+        /* Modal Styles */
+        .modal-content {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 0;
+            color: var(--text-color);
+        }
+
+        .modal-header {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-footer {
+            border-top: 1px solid var(--border-color);
+        }
+
+        ::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+        }
+
+        .category-badge {
+            font-size: 0.65rem;
+            padding: 0.2rem 0.6rem;
+            border: 1px solid #1a1a1a;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        /* Toast Styling */
+        .toast-container {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            z-index: 1080;
+        }
+
+        .toast {
+            background-color: #0a0a0a;
+            border: 1px solid var(--accent-blue);
+            color: #9a9a9a;
+            border-radius: 0;
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        /* Responsive Fixes */
+        @media (max-width: 768px) {
+            .total-balance {
+                font-size: 2.5rem;
+            }
+            .summary-card {
+                padding: 1.5rem;
+            }
+            .table thead {
+                display: none;
+            }
+            .table tbody td {
+                display: block;
+                text-align: right;
+                border: none;
+                padding: 0.5rem 1rem;
+            }
+            .table tbody td::before {
+                content: attr(data-label);
+                float: left;
+                font-size: 0.7rem;
+                color: #666;
+                text-transform: uppercase;
+                margin-top: 0.2rem;
+            }
+            .table tbody tr {
+                display: block;
+                border-bottom: 1px solid var(--border-color);
+                padding: 1rem 0;
+            }
+            .btn-minimal {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Toast Container -->
+<div class="toast-container"></div>
+
+<div class="container mt-5">
+    <header class="text-center mb-5">
+        <h1 class="fw-bold tracking-widest text-uppercase">PERSONAL EXPENSE TRACKER</h1>
+        <p class="text-secondary small">Track your spending, manage budgets, and gain insights into your financial habits.</p>
+    </header>
+
+    <!-- Summary Area -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card summary-card h-100 py-4">
+                <span class="text-secondary small uppercase">Total Balance</span>
+                <div id="totalBalance" class="total-balance fs-2">0.00</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card summary-card h-100 py-4" style="border-left: 1px solid var(--accent-blue);">
+                <span class="text-secondary small uppercase">This Month</span>
+                <div id="monthlyStats" class="total-balance fs-2 text-info">0.00</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card summary-card h-100 py-4">
+                <span class="text-secondary small uppercase">Top Category</span>
+                <div id="topCategory" class="total-balance fs-4 text-warning">N/A</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Management Actions -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-md-12 text-center">
+            <button class="btn btn-minimal" data-bs-toggle="modal" data-bs-target="#categoryModal">
+                <i class="bi bi-gear me-2"></i> Manage Categories
+            </button>
+        </div>
+    </div>
+
+    <!-- Monthly Category Breakdown -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-md-12">
+            <div class="card p-4">
+                <h5 class="mb-4 small uppercase tracking-widest text-secondary">Monthly Analytics</h5>
+                <div class="row align-items-center">
+                    <div class="col-md-5 mb-4 mb-md-0">
+                        <div style="max-height: 250px; position: relative;">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-7">
+                        <div id="categoryBreakdown" class="row g-3">
+                            <!-- Breakdown items -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Input Form -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-md-10">
+            <div class="card p-4">
+                <h4 class="mb-4" style="color: #c3c1c1; font-weight: bold;">New Entry</h4>
+                <form id="expenseForm">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label text-secondary small">Description</label>
+                            <input type="text" id="desc" class="form-control" placeholder="What was it for?" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label text-secondary small">Amount</label>
+                            <div class="input-group">
+                                <select id="currency" class="form-select border-end-0" style="max-width: 80px;">
+                                    <option value="USD">$</option>
+                                    <option value="EUR">€</option>
+                                    <option value="INR">₹</option>
+                                </select>
+                                <input type="number" id="amount" class="form-control" placeholder="0.00" step="0.01" required>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label text-secondary small">Date</label>
+                            <input type="date" id="date" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label text-secondary small">Category</label>
+                            <select id="category" class="form-select" required>
+                                <option value="" disabled selected>Category</option>
+                                <option value="Food">Fork & Knife Food</option>
+                                <option value="Tech">Laptop Tech</option>
+                                <option value="Transport">Bus Transport</option>
+                                <option value="Education">Book Education</option>
+                                <option value="Health">Hospital Health</option>
+                                <option value="Shopping">Bag Shopping</option>
+                                <option value="Entertainment">Controller Entertainment</option>
+                                <option value="Utilities">Lightning Utilities</option>
+                                <option value="Bills">Receipt Bills</option>
+                                <option value="Other">Sparkles Other</option>
+                            </select>
+                        </div>
+                        <div class="col-12 mt-4 text-center">
+                            <button type="submit" class="btn btn-minimal">Record Expense</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- List View Actions -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-md-10">
+            <div class="d-flex gap-2 flex-wrap">
+                <div class="input-group flex-grow-1">
+                    <span class="input-group-text bg-black border-secondary text-secondary" style="border-radius: 0;">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" id="searchInput" class="form-control" placeholder="Search transactions...">
+                </div>
+                <button id="btnBulkDelete" class="btn btn-danger btn-minimal border-danger text-danger d-none" style="padding: 0.5rem 1rem;">
+                    <i class="bi bi-trash-fill me-1"></i> Delete Selected (<span id="selectedCount">0</span>)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="table-responsive">
+                <table class="table" id="expenseTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 5%"><input type="checkbox" id="selectAll" class="form-check-input bg-black border-secondary"></th>
+                            <th style="width: 15%">Date</th>
+                            <th style="width: 30%">Description</th>
+                            <th style="width: 15%">Category</th>
+                            <th style="width: 20%" class="text-end">Amount</th>
+                            <th style="width: 15%" class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="expenseList">
+                        <!-- Rows dynamically populated -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Entry</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="editForm">
+                    <input type="hidden" id="editId">
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small">Description</label>
+                        <input type="text" id="editDesc" class="form-control" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-secondary small">Amount</label>
+                            <input type="number" id="editAmount" class="form-control" step="0.01" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-secondary small">Date</label>
+                            <input type="date" id="editDate" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small">Category</label>
+                        <select id="editCategory" class="form-select" required>
+                            <option value="Food">🍴 Food</option>
+                            <option value="Tech">💻 Tech</option>
+                            <option value="Transport">🚌 Transport</option>
+                            <option value="Education">📚 Education</option>
+                            <option value="Health">🏥 Health</option>
+                            <option value="Shopping">🛍️ Shopping</option>
+                            <option value="Entertainment">🎮 Entertainment</option>
+                            <option value="Utilities">⚡ Utilities</option>
+                            <option value="Bills">🧾 Bills</option>
+                            <option value="Other">✨ Other</option>
+                        </select>
+                    </div>
+                    <div class="text-center mt-4">
+                        <button type="submit" class="btn btn-minimal">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Category Management Modal -->
+<div class="modal fade" id="categoryModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Expense Categories</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="addCategoryForm" class="mb-4">
+                    <div class="row g-2">
+                        <div class="col-md-5">
+                            <input type="text" id="newCatName" class="form-control" placeholder="Category Name" required>
+                        </div>
+                        <div class="col-md-3">
+                            <select id="newCatIcon" class="form-select">
+                                <option value="bi-tag">🏷️ Tag</option>
+                                <option value="bi-cup-hot">🍴 Food</option>
+                                <option value="bi-cpu">💻 Tech</option>
+                                <option value="bi-bus-front">🚌 Transport</option>
+                                <option value="bi-book">📚 Education</option>
+                                <option value="bi-heart-pulse">🏥 Health</option>
+                                <option value="bi-bag">🛍️ Shopping</option>
+                                <option value="bi-controller">🎮 Entertainment</option>
+                                <option value="bi-lightning-charge">⚡ Utilities</option>
+                                <option value="bi-receipt">🧾 Bills</option>
+                                <option value="bi-house">🏠 Housing</option>
+                                <option value="bi-gift">🎁 Gifts</option>
+                                <option value="bi-piggy-bank">💰 Savings</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="number" id="newCatBudget" class="form-control" placeholder="Budget (0=None)" step="0.01">
+                        </div>
+                        <div class="col-md-2">
+                             <input type="color" id="newCatColor" class="form-control form-control-color w-100" value="#007bff">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-minimal w-100">Add</button>
+                        </div>
+                    </div>
+                </form>
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Icon</th>
+                                <th>Name</th>
+                                <th>Budget</th>
+                                <th>Color</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="categoryTableBody">
+                            <!-- Categories appear here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Category Edit Modal -->
+<div class="modal fade" id="editCategoryModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Refine Category</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="editCategoryForm">
+                    <input type="hidden" id="editCatId">
+                    <input type="hidden" id="oldCatName">
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small">Category Name</label>
+                        <input type="text" id="editCatName" class="form-control" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label text-secondary small">Icon</label>
+                            <select id="editCatIcon" class="form-select">
+                                <option value="bi-tag">🏷️ Tag</option>
+                                <option value="bi-cup-hot">🍴 Food</option>
+                                <option value="bi-cpu">💻 Tech</option>
+                                <option value="bi-bus-front">🚌 Transport</option>
+                                <option value="bi-book">📚 Education</option>
+                                <option value="bi-heart-pulse">🏥 Health</option>
+                                <option value="bi-bag">🛍️ Shopping</option>
+                                <option value="bi-controller">🎮 Entertainment</option>
+                                <option value="bi-lightning-charge">⚡ Utilities</option>
+                                <option value="bi-receipt">🧾 Bills</option>
+                                <option value="bi-house">🏠 Housing</option>
+                                <option value="bi-gift">🎁 Gifts</option>
+                                <option value="bi-piggy-bank">💰 Savings</option>
+                            </select>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label text-secondary small">Monthly Budget</label>
+                            <input type="number" id="editCatBudget" class="form-control" step="0.01">
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label text-secondary small">Color</label>
+                            <input type="color" id="editCatColor" class="form-control form-control-color w-100">
+                        </div>
+                    </div>
+                    <div class="text-center mt-4">
+                        <button type="submit" class="btn btn-minimal">Update Category</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="text-center mt-5 mb-3 text-secondary small">
+        <div>HIMANSHU JAIN // Personal Expense Tracker 2026</div> <br>
+        <div> support@1stop.ai | © 2026 1Stop </div>
+</footer>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    $(document).ready(function() {
+        let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+        let categories = JSON.parse(localStorage.getItem('categories')) || [
+            { id: '1', name: 'Food', icon: 'bi-cup-hot', color: '#ffae42' },
+            { id: '2', name: 'Tech', icon: 'bi-cpu', color: '#00d4ff' },
+            { id: '3', name: 'Transport', icon: 'bi-bus-front', color: '#a066ff' },
+            { id: '4', name: 'Education', icon: 'bi-book', color: '#50fa7b' },
+            { id: '5', name: 'Health', icon: 'bi-heart-pulse', color: '#ff5555' },
+            { id: '6', name: 'Shopping', icon: 'bi-bag', color: '#f1fa8c' },
+            { id: '7', name: 'Other', icon: 'bi-three-dots', color: '#6272a4' }
+        ];
+        
+        let editModal = new bootstrap.Modal(document.getElementById('editModal'));
+        let editCategoryModal = new bootstrap.Modal(document.getElementById('editCategoryModal'));
+        let expenseChart = null;
+
+        function getCategoryStyle(catName) {
+            const cat = categories.find(c => c.name === catName) || categories.find(c => c.name === 'Other') || categories[0];
+            return {
+                border: cat.color,
+                glow: hexToRgba(cat.color, 0.2),
+                icon: cat.icon,
+                budget: parseFloat(cat.budget || 0)
+            };
+        }
+
+        function hexToRgba(hex, alpha) {
+            const r = parseInt(hex.slice(1, 3), 16);
+            const g = parseInt(hex.slice(3, 5), 16);
+            const b = parseInt(hex.slice(5, 7), 16);
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        function populateCategoryDropdowns() {
+            const selects = $('#category, #editCategory');
+            selects.find('option:not([disabled])').remove();
+            
+            categories.forEach(cat => {
+                selects.append(`<option value="${cat.name}">${cat.name}</option>`);
+            });
+        }
+
+        function updateCategoryTable() {
+            const body = $('#categoryTableBody');
+            body.empty();
+            categories.forEach(cat => {
+                body.append(`
+                    <tr>
+                        <td><i class="bi ${cat.icon} fs-5" style="color: ${cat.color}"></i></td>
+                        <td>${cat.name}</td>
+                        <td class="font-monospace small">${formatCurrency(cat.budget || 0)}</td>
+                        <td><span class="badge" style="background-color: ${cat.color}">${cat.color}</span></td>
+                        <td class="text-center">
+                            <button class="btn-icon btn-edit-cat" data-id="${cat.id}">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            ${cat.name !== 'Other' ? `
+                                <button class="btn-icon btn-delete-cat text-danger" data-id="${cat.id}">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            ` : ''}
+                        </td>
+                    </tr>
+                `);
+            });
+        }
+
+        // Edit Category - Populate
+        $(document).on('click', '.btn-edit-cat', function() {
+            const id = $(this).data('id');
+            const cat = categories.find(c => c.id == id);
+            if(cat) {
+                $('#editCatId').val(cat.id);
+                $('#oldCatName').val(cat.name);
+                $('#editCatName').val(cat.name);
+                $('#editCatIcon').val(cat.icon);
+                $('#editCatColor').val(cat.color);
+                $('#editCatBudget').val(cat.budget || 0);
+                editCategoryModal.show();
+            }
+        });
+
+        // Save Edited Category
+        $('#editCategoryForm').on('submit', function(e) {
+            e.preventDefault();
+            const id = $('#editCatId').val();
+            const oldName = $('#oldCatName').val();
+            const newName = $('#editCatName').val();
+            
+            const index = categories.findIndex(c => c.id == id);
+            if(index !== -1) {
+                categories[index] = {
+                    id: id,
+                    name: newName,
+                    icon: $('#editCatIcon').val(),
+                    color: $('#editCatColor').val(),
+                    budget: parseFloat($('#editCatBudget').val() || 0)
+                };
+                localStorage.setItem('categories', JSON.stringify(categories));
+
+                // Sync expenses
+                if(oldName !== newName) {
+                    expenses = expenses.map(exp => {
+                        if(exp.category === oldName) exp.category = newName;
+                        return exp;
+                    });
+                    saveData();
+                }
+
+                populateCategoryDropdowns();
+                updateCategoryTable();
+                updateUI($('#searchInput').val());
+                editCategoryModal.hide();
+                showMessage('Category updated.');
+            }
+        });
+
+        // Add Category
+        $('#addCategoryForm').on('submit', function(e) {
+            e.preventDefault();
+            const name = $('#newCatName').val();
+            if (categories.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+                alert('Category already exists');
+                return;
+            }
+            categories.push({
+                id: Date.now().toString(),
+                name: name,
+                icon: $('#newCatIcon').val(),
+                color: $('#newCatColor').val(),
+                budget: parseFloat($('#newCatBudget').val() || 0)
+            });
+            localStorage.setItem('categories', JSON.stringify(categories));
+            populateCategoryDropdowns();
+            updateCategoryTable();
+            updateUI($('#searchInput').val());
+            this.reset();
+            showMessage('Category added.');
+        });
+
+        // Delete Category
+        $(document).on('click', '.btn-delete-cat', function() {
+            const id = $(this).data('id');
+            const catToDelete = categories.find(c => c.id === id);
+            categories = categories.filter(c => c.id !== id);
+            localStorage.setItem('categories', JSON.stringify(categories));
+            
+            // Re-assign expenses to 'Other'
+            expenses = expenses.map(exp => {
+                if (exp.category === catToDelete.name) exp.category = 'Other';
+                return exp;
+            });
+            saveData();
+            
+            populateCategoryDropdowns();
+            updateCategoryTable();
+            updateUI($('#searchInput').val());
+            showMessage('Category removed.');
+        });
+
+        function showMessage(msg) {
+            const id = 'toast-' + Date.now();
+            $('.toast-container').append(`
+                <div id="${id}" class="toast show animate__animated animate__fadeInRight" role="alert">
+                    <div class="toast-body d-flex justify-content-between align-items-center">
+                        <span>${msg}</span>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            `);
+            setTimeout(() => {
+                $(`#${id}`).fadeOut(() => $(`#${id}`).remove());
+            }, 3000);
+        }
+
+        // Search functionality
+        $('#searchInput').on('input', function() {
+            updateUI($(this).val());
+        });
+
+        // Initialize display
+        populateCategoryDropdowns();
+        updateCategoryTable();
+        updateUI();
+
+        // Add Expense
+        $('#expenseForm').on('submit', function(e) {
+            e.preventDefault();
+            
+            const newExpense = {
+                id: Date.now(),
+                description: $('#desc').val(),
+                amount: parseFloat($('#amount').val()),
+                currency: $('#currency').val(),
+                date: $('#date').val(),
+                category: $('#category').val()
+            };
+
+            expenses.push(newExpense);
+            saveData();
+            updateUI($('#searchInput').val());
+            this.reset();
+            showMessage('Log entries updated successfully.');
+        });
+
+        // Delete Expense - FIXED Logic using explicit attribute targeting
+        $(document).on('click', '.btn-delete', function(e) {
+            e.preventDefault();
+            const idToDelete = $(this).closest('button').attr('data-id');
+            
+            if (confirm('Permanently remove this entry?')) {
+                expenses = expenses.filter(exp => String(exp.id) !== String(idToDelete));
+                saveData();
+                updateUI($('#searchInput').val());
+                showMessage('Entry removed.');
+            }
+        });
+
+        // Bulk Actions
+        $('#selectAll').on('change', function() {
+            $('.expense-check').prop('checked', $(this).prop('checked'));
+            toggleBulkDeleteBtn();
+        });
+
+        $(document).on('change', '.expense-check', function() {
+            const allChecked = $('.expense-check:checked').length === $('.expense-check').length;
+            $('#selectAll').prop('checked', allChecked);
+            toggleBulkDeleteBtn();
+        });
+
+        function toggleBulkDeleteBtn() {
+            const checkedCount = $('.expense-check:checked').length;
+            if (checkedCount > 0) {
+                $('#btnBulkDelete').removeClass('d-none');
+                $('#selectedCount').text(checkedCount);
+            } else {
+                $('#btnBulkDelete').addClass('d-none');
+            }
+        }
+
+        $('#btnBulkDelete').on('click', function() {
+            const selectedIds = $('.expense-check:checked').map(function() {
+                return String($(this).val());
+            }).get();
+
+            if (confirm(`Delete ${selectedIds.length} selected records?`)) {
+                expenses = expenses.filter(exp => !selectedIds.includes(String(exp.id)));
+                saveData();
+                updateUI($('#searchInput').val());
+                $('#selectAll').prop('checked', false);
+                toggleBulkDeleteBtn();
+                showMessage(`${selectedIds.length} records removed.`);
+            }
+        });
+
+        // Edit Expense - Trigger Modal
+        $(document).on('click', '.btn-edit', function() {
+            const btn = $(this).closest('button');
+            const id = parseInt(btn.attr('data-id'));
+            const expense = expenses.find(exp => exp.id === id);
+            
+            if (expense) {
+                $('#editId').val(expense.id);
+                $('#editDesc').val(expense.description);
+                $('#editAmount').val(expense.amount);
+                $('#editDate').val(expense.date);
+                $('#editCategory').val(expense.category);
+                // For edit modal we use default currency or add a field if needed
+                editModal.show();
+            }
+        });
+
+        // Save Edited Expense
+        $('#editForm').on('submit', function(e) {
+            e.preventDefault();
+            const id = parseInt($('#editId').val());
+            const index = expenses.findIndex(exp => exp.id === id);
+
+            if (index !== -1) {
+                expenses[index] = {
+                    ...expenses[index],
+                    description: $('#editDesc').val(),
+                    amount: parseFloat($('#editAmount').val()),
+                    date: $('#editDate').val(),
+                    category: $('#editCategory').val()
+                };
+                saveData();
+                updateUI($('#searchInput').val());
+                editModal.hide();
+                showMessage('Entry successfully edited.');
+            }
+        });
+
+        function updateUI(query = '') {
+            const list = $('#expenseList');
+            list.empty();
+            let total = 0;
+            let monthlyTotal = 0;
+            const categorySums = {};
+            const monthlyCategorySums = {};
+
+            const now = new Date();
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+
+            // Filter by search query
+            const filteredExpenses = expenses.filter(exp => 
+                exp.description.toLowerCase().includes(query.toLowerCase())
+            );
+
+            // Sort by date descending
+            filteredExpenses.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            // Calculate stats based on ALL expenses
+            expenses.forEach(exp => {
+                const amt = exp.amount;
+                // Simplified multi-currency handling for total (treats all as same for summary unless we add conversion)
+                total += amt;
+                
+                const expDate = new Date(exp.date);
+                const isThisMonth = expDate.getMonth() === currentMonth && expDate.getFullYear() === currentYear;
+
+                if (isThisMonth) {
+                    monthlyTotal += amt;
+                    monthlyCategorySums[exp.category] = (monthlyCategorySums[exp.category] || 0) + amt;
+                }
+
+                categorySums[exp.category] = (categorySums[exp.category] || 0) + amt;
+            });
+
+            // Find Top Category
+            let maxCategory = 'N/A';
+            let maxAmount = 0;
+            Object.entries(categorySums).forEach(([cat, amt]) => {
+                if (amt > maxAmount) {
+                    maxAmount = amt;
+                    maxCategory = cat;
+                }
+            });
+
+            // Update Chart and Breakdown UI
+            const breakdown = $('#categoryBreakdown');
+            breakdown.empty();
+            
+            // Chart Data
+            const labels = [];
+            const data = [];
+            const colors = [];
+
+            if (monthlyTotal > 0) {
+                const sortedMonthly = Object.entries(monthlyCategorySums).sort((a, b) => b[1] - a[1]);
+                
+                sortedMonthly.forEach(([cat, amt]) => {
+                    const style = getCategoryStyle(cat);
+                    const percentage = monthlyTotal > 0 ? ((amt / monthlyTotal) * 100).toFixed(0) : 0;
+                    
+                    // Budget Progress Calculation
+                    const budget = style.budget;
+                    const budgetStatus = budget > 0 ? (amt / budget) * 100 : 0;
+                    const isOverBudget = budget > 0 && amt > budget;
+                    const barColor = isOverBudget ? '#ff5555' : style.border;
+                    const barGlow = isOverBudget ? 'rgba(255, 85, 85, 0.4)' : style.glow;
+
+                    labels.push(cat);
+                    data.push(amt);
+                    colors.push(style.border);
+
+                    breakdown.append(`
+                        <div class="col-md-12">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="small font-monospace">
+                                    <i class="bi ${style.icon} me-1" style="color: ${barColor}"></i> 
+                                    ${cat} 
+                                    ${budget > 0 ? `<span class="text-secondary ms-2" style="font-size: 0.65rem">Limit: ${formatCurrency(budget)}</span>` : ''}
+                                </span>
+                                <span class="small ${isOverBudget ? 'text-danger' : 'text-secondary'}">
+                                    ${isOverBudget ? '<i class="bi bi-exclamation-triangle-fill me-1"></i> Over Budget ' : ''}
+                                    ${formatCurrency(amt)}
+                                </span>
+                            </div>
+                            <div class="progress bg-black" style="height: 6px; border: 1px solid #111;">
+                                <div class="progress-bar progress-bar-striped ${isOverBudget ? 'progress-bar-animated' : ''}" 
+                                     style="width: ${budget > 0 ? Math.min(budgetStatus, 100) : percentage}%; background-color: ${barColor}; box-shadow: 0 0 10px ${barGlow};"></div>
+                            </div>
+                        </div>
+                    `);
+                });
+            } else {
+                breakdown.append('<div class="col-12 text-center text-secondary small py-3">No activity this month.</div>');
+            }
+
+            // Update Chart.js Instance
+            updateChart(labels, data, colors);
+
+            filteredExpenses.forEach(exp => {
+                const style = getCategoryStyle(exp.category);
+                list.append(`
+                    <tr class="animate__animated animate__fadeIn">
+                        <td><input type="checkbox" class="form-check-input bg-black border-secondary expense-check" value="${exp.id}"></td>
+                        <td data-label="Date" class="text-secondary small font-monospace">${formatDate(exp.date)}</td>
+                        <td data-label="Description">${exp.description}</td>
+                        <td data-label="Category">
+                            <span class="category-badge" style="border-color: ${style.border}; color: ${style.border}; box-shadow: 0 0 10px ${style.glow};">
+                                <i class="bi ${style.icon} me-1"></i> ${exp.category}
+                            </span>
+                        </td>
+                        <td data-label="Amount" class="text-end font-monospace">${formatCurrency(exp.amount, exp.currency)}</td>
+                        <td data-label="Actions" class="text-center">
+                            <button class="btn-icon btn-edit" data-id="${exp.id}" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn-icon btn-delete" data-id="${exp.id}" title="Delete">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `);
+            });
+
+            // If empty
+            if (filteredExpenses.length === 0) {
+                list.append('<tr><td colspan="6" class="text-center text-secondary py-5">No records found matching your search.</td></tr>');
+            }
+
+            $('#totalBalance').text(formatCurrency(total));
+            $('#monthlyStats').text(formatCurrency(monthlyTotal));
+            $('#topCategory').text(maxCategory === 'N/A' ? 'N/A' : maxCategory);
+            toggleBulkDeleteBtn();
+        }
+
+        function updateChart(labels, data, colors) {
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            
+            if (expenseChart) {
+                expenseChart.destroy();
+            }
+
+            if (data.length === 0) return;
+
+            expenseChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors,
+                        borderColor: '#000',
+                        borderWidth: 2,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#000',
+                            titleColor: '#fff',
+                            bodyColor: '#fff',
+                            borderColor: '#333',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.label}: ${formatCurrency(context.raw)}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function saveData() {
+            localStorage.setItem('expenses', JSON.stringify(expenses));
+        }
+
+        function formatCurrency(amount, currencyCode = 'USD') {
+            const locales = { 'USD': 'en-US', 'EUR': 'de-DE', 'INR': 'en-IN' };
+            return new Intl.NumberFormat(locales[currencyCode] || 'en-US', {
+                style: 'currency',
+                currency: currencyCode || 'USD'
+            }).format(amount);
+        }
+
+        function formatDate(dateStr) {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateStr).toLocaleDateString(undefined, options);
+        }
+    });
+</script>
+
+</body>
+</html>
